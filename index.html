@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Community Library demo</title>
+<style>:root{--bar:#14261d;--fg:#fff;--on:#ffd166;color-scheme:light}html,body{height:100%}body{margin:0;background:var(--bar);color:var(--fg);display:flex;flex-direction:column;font:14px system-ui,sans-serif}
+nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
+button{font:inherit;font-weight:700;border:1px solid #4a6356;background:none;color:var(--fg);border-radius:99px;padding:6px 14px;cursor:pointer}button.on{background:var(--on);border-color:var(--on);color:#241a00}
+span{margin-left:auto;font-size:12px;opacity:.8}iframe{flex:1;width:100%;border:0;background:#f6f3ea}</style>
+</head>
+<body>
+<nav><button data-v="parents">Parents</button><button data-v="hub">Coordinator Hub</button><button data-v="team">Flyers &amp; registration</button><button id="empty">Empty board</button><button id="reset">Start over</button><span>Demo with sample data. Nothing is sent or saved.</span></nav>
+<iframe id="f" title="Demo page"></iframe>
+<script src="server.js" charset="utf-8"></script>
+<script>
+const FILE={parents:"parents.html",hub:"hub-demo.html",team:"team-demo.html"};let view="parents";
+function go(v){view=v;document.getElementById("f").src=FILE[v];document.querySelectorAll("[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v))}
+function art(title,sub,bg,fg){const c=document.createElement("canvas");c.width=600;c.height=800;const g=c.getContext("2d");g.fillStyle=bg;g.fillRect(0,0,600,800);g.strokeStyle=fg;g.lineWidth=4;g.strokeRect(28,28,544,744);g.fillStyle=fg;g.textAlign="center";g.font="700 30px Georgia";g.fillText("THE COMMUNITY LIBRARY",300,110);g.font="700 72px Georgia";title.split("|").forEach((l,i)=>g.fillText(l,300,300+i*86));g.font="30px Georgia";g.fillText(sub,300,560);["#d9361f","#f0c75e","#4fa795","#e89a3c","#b07d4a","#8a2c1a","#f0c75e","#4fa795"].forEach((col,i)=>{g.fillStyle=col;const h=80+(i*37%50);g.fillRect(100+i*50,710-h,42,h)});return c.toDataURL("image/jpeg",.85)}
+function seed(){window.demoStore.clear();window.demoLS.clear();window.demoLS.setItem("clKey","demo");
+ const day=n=>new Date(Date.now()+n*864e5).toISOString().slice(0,10);
+ [["a1","The Debating Club","The Debating|Club","Ages 10 to 14","#14532d","#fff8e8",10,"10-14","12","0","20",false],["a2","Story Time","Story|Time","Ages 4 to 6","#f6e7c3","#7a3b12",17,"4-6","15","10","20",false],["a3","Ladies Craft Morning","Craft|Morning","For ladies","#8a2c1a","#fff3d6",24,"Ladies","10","15","25",true]].forEach(([id,title,art1,line,bg,fg,n,age,max,fm,fn,adults])=>{const d=day(n);
+  demoPut("notice",{id,title,det:"A sample activity so you can try the flow.",dateIso:d,date:d.split("-").reverse().join("/"),st:"10:00",et:"11:30",time:"10:00 am \u2013 11:30 am",age,max,loc:"Community Library",fm,fn,co:"Sample coordinator",wa:"",fl:"YES",calAdded:false,ts:Date.now()});
+  demoPut("flyer",{id,data:art(art1,line,bg,fg)});demoPut("pubcfg",{id,show:true,open:true,adults,flyerV:1})})}
+document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>go(b.dataset.v));
+document.getElementById("reset").onclick=()=>{seed();go("parents")};
+document.getElementById("empty").onclick=()=>{[...demoStore.keys()].filter(k=>k.startsWith("pubcfg/")).forEach(k=>demoPut("pubcfg",{...JSON.parse(demoStore.get(k)),show:false}));go("parents")};
+seed();go("parents");
+</script>
+</body>
+</html>
