@@ -138,7 +138,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px s
 .card[data-step]>h2{cursor:pointer;display:flex;align-items:center;gap:8px}.card[data-step]>h2:after{content:"▾";margin-left:auto;color:var(--mute);font-size:.9rem}
 .card[data-step="9"]>h2{cursor:default}.card[data-step="9"]>h2:after{content:""}
 .card.cl>*:not(h2){display:none!important}.card.cl>h2:after{content:"▸ tap to open";font-size:.78rem;font-weight:400}.card.cl{padding-top:12px;padding-bottom:12px}.card.cl>h2{margin:0}
-.card.dn>h2:before{content:"✅"}.sh{font-size:1rem;margin:14px 0 6px}
+#impCard.cl>#signList{display:block!important}.card.dn>h2:before{content:"✅"}.sh{font-size:1rem;margin:14px 0 6px}
 #evBanner{background:#1b2a24;color:#fff;border-radius:18px;padding:18px 20px;margin-bottom:16px;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.22)}
 #evBanner .k{font-size:.8rem;letter-spacing:.18em;color:#ffd166;font-weight:800}#evBanner .t{font-size:clamp(1.6rem,6vw,2.6rem);font-weight:900;line-height:1.15;margin:6px 0;word-break:break-word}#evBanner .d{font-size:1.05rem;color:#cfe3d9}#evBanner .btn{background:#fff;color:#1b2a24;border:0;margin-top:10px}
 .thumbs{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.th{position:relative}.th img{width:84px;height:84px;object-fit:cover;border-radius:10px;cursor:pointer;border:1px solid var(--line);display:block}
@@ -167,7 +167,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px s
 <div class="row2"><div><label for="e_co">Coordinator name</label><input id="e_co" required></div><div><label for="e_wa">Coordinator WhatsApp number</label><input id="e_wa" type="tel" inputmode="tel" placeholder="e.g. 05xxxxxxxx"></div></div>
 <label for="e_fl">Promo flyer needed?</label><select id="e_fl"><option>YES</option><option>NO</option></select>
 <button class="btn big" type="submit">Post to notice board</button></form></div></div>
-<div id="t_nb" class="tab"><div class="card"><h2>📌 Notice board</h2><p class="sub">Tap an event to see it in full. When it’s your turn to run it, press <b>Start sign-in</b> and I’ll take you to the sign-in page.</p><div class="btns" style="margin:0 0 12px"><a class="btn sm" href="/team" style="text-decoration:none">🖼️ Flyers &amp; registration</a><a class="btn ghost sm" href="/" target="_blank" style="text-decoration:none">👀 Parents’ page</a></div><div id="evList"></div></div>
+<div id="t_nb" class="tab"><div class="card"><h2>📌 Notice board</h2><p class="sub">Tap an event to see it in full. When it’s your turn to run it, press <b>Start sign-in</b> and I’ll take you to the sign-in page.</p><div class="btns" style="margin:0 0 12px"><a class="btn sm" href="/team" style="text-decoration:none">🖼️ Update notice board</a><a class="btn ghost sm" href="/" target="_blank" style="text-decoration:none">👀 Parents’ page</a></div><div id="evList"></div></div>
 <div class="card" id="imgCard"><h2>🖼️ Pictures for events with no flyer</h2><p class="sub">If you chose “no flyer needed”, add your own pictures here for PR to use. When the event is finished, an admin can delete them.</p>
 <label for="imgEv" style="margin-top:0">Event</label><select id="imgEv"></select><label for="imgFile">Pictures</label><input id="imgFile" type="file" accept="image/*" multiple>
 <div class="btns"><button class="btn" id="imgUp" type="button">⬆️ Upload pictures</button></div><div id="imgList" style="margin-top:14px"></div></div></div>
@@ -185,14 +185,16 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px s
  <div class="card" id="impCard" style="border-top-color:#2f7bd6">
   <h2>2. Sign-up list · <span id="curTitle"></span></h2><p class="sub" id="curDate"></p>
   <div class="row2" style="grid-template-columns:1fr 1fr"><div><label for="pM">Member price (SAR)</label><input id="pM" type="number" min="0" step="0.5" inputmode="decimal" placeholder="0"></div><div><label for="pN">Non-member price (SAR)</label><input id="pN" type="number" min="0" step="0.5" inputmode="decimal" placeholder="0"></div></div><p class="sub" style="margin:6px 0 0">Used for “amount due” when the sheet has no amount column.</p>
-  <label for="paste">Paste from Excel / Google Sheets (copy the whole sheet, headings included)</label>
+  <label>Names (added automatically when someone registers)</label>
+  <div id="signList"></div>
+  <div hidden>  <label for="paste">Paste from Excel / Google Sheets (copy the whole sheet, headings included)</label>
   <textarea id="paste" style="min-height:90px" placeholder="Paste the form responses here…"></textarea>
   <div class="btns"><button class="btn sm" id="parse">Read pasted data</button><label class="btn ghost sm" style="display:inline-block;margin:0;cursor:pointer">📂 Upload .xlsx / .csv<input type="file" id="file" accept=".xlsx,.xls,.csv" hidden></label></div>
   <div id="colBox" style="display:none"><label for="colSel">Which column has the names?</label><select id="colSel"></select>
    <label for="mCol">Member / non-member column (optional)</label><select id="mCol"></select><label for="phCol">Phone number column (optional)</label><select id="phCol"></select><label for="momCol">Mom / parent name column (optional)</label><select id="momCol"></select>
    <label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="hasHdr" style="width:auto"> First row is headings</label>
    <button class="btn big" id="imp" style="margin-top:10px">➕ Add names to list</button></div>
-  <div class="note">All other form columns are kept and shown under each name, and go into the Excel file. New form responses later? Paste the whole sheet again – names already on the list are skipped.</div>
+  <div class="note">All other form columns are kept and shown under each name, and go into the Excel file. New form responses later? Paste the whole sheet again – names already on the list are skipped.</div></div>
  </div>
  <div class="card" style="border-top-color:#8a4f1d"><h2>3. Send to the checker</h2><p class="sub">The checker removes anyone who is banned before you share the list. Forgot someone? Add them below, then send the list again.</p><div class="note" id="chkStat" style="display:none"></div>
 <div class="fl" style="margin-top:10px"><input id="amName" placeholder="Name" aria-label="Name to add"><input id="amMom" placeholder="Mom / parent (optional)" aria-label="Mom or parent"><input id="amPhone" placeholder="Phone (optional)" inputmode="tel" aria-label="Phone"><button class="btn sm" id="amAdd" type="button">➕ Add name</button></div>
@@ -238,7 +240,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px s
 </section>
 <section class="card" id="shCard" style="display:none;border-top-color:#1d6f42"><h2>9. Send to Google Sheet</h2><p class="sub">Last step! This adds everything from this activity – report, attendance, money and no-shows – as new rows on your Google Sheet. Sending again replaces this event’s rows, so nothing is doubled. When you’re done, close the log below to send it to the archive.</p><div class="note" id="shStat" style="display:block"></div><div class="btns"><button class="btn big" id="shSend">📤 Send this event to the Google Sheet</button></div>
 <div class="btns"><button class="btn big" id="close" style="background:#14532d">📦 Save &amp; close log (send to archive)</button></div></section>
-<section class="card" id="arcCard" style="border-top-color:#9a5a22"><h2>📦 Archive</h2><p class="sub">Closed events are kept here, read-only. Save a PDF or Excel file of anything you need to keep elsewhere.</p><div id="arcLock"><p class="sub">🔒 Enter the archive password to open it.</p><div class="rline" style="grid-template-columns:1fr auto"><input id="arcPw" type="password" placeholder="Archive password" aria-label="Archive password" autocomplete="off"><button class="btn sm" id="arcUnlock">Unlock</button></div></div><div id="arcBody"><div id="arcList"></div><button class="btn sm" id="master" style="background:#1d6f42;margin-top:14px">📊 Master Excel (one row per activity)</button> <button class="btn red sm" id="clrArc" style="display:none;margin-top:14px">🗑 Clear all archives</button> <button class="btn ghost sm" id="arcRelock" style="margin-top:14px">🔒 Lock</button></div></section>
+<section class="card" id="arcCard" style="border-top-color:#9a5a22"><h2>📦 Archive</h2><p class="sub">Closed events are kept here, read-only. Save a PDF or Excel file of anything you need to keep elsewhere.</p><div id="arcLock"><p class="sub">No password needed in this demo. Tap Unlock.</p><div class="rline" style="grid-template-columns:1fr auto"><input id="arcPw" type="hidden" aria-label="Archive password" autocomplete="off"><button class="btn sm" id="arcUnlock">Unlock</button></div></div><div id="arcBody"><div id="arcList"></div><button class="btn sm" id="master" style="background:#1d6f42;margin-top:14px">📊 Master Excel (one row per activity)</button> <button class="btn red sm" id="clrArc" style="display:none;margin-top:14px">🗑 Clear all archives</button> <button class="btn ghost sm" id="arcRelock" style="margin-top:14px">🔒 Lock</button></div></section>
 </div>
 <div id="t_chk" class="tab">
 <div class="card" style="border-top-color:#ff9eb5"><h2 id="thx">Thank you for keeping our lists up to date! 💛</h2><p class="sub" style="margin:0">Tap a list, remove anyone who is banned, then mark it checked.</p></div>
@@ -352,7 +354,7 @@ let qP=null;
 function flushQ(){if(qP)return qP;if(!Q.length)return Promise.resolve();qP=(async()=>{try{while(Q.length){await api(Q[0].p,Q[0].b);Q.shift();saveC()}}finally{qP=null}})();return qP}
 function apiQ(p,b){Q.push({p,b});saveC();flushQ().then(()=>setSync(true)).catch(e=>{if(e.message!=="auth")setSync(false)})}
 let fP=null,ft;
-const flushSoon=()=>{clearTimeout(ft);ft=setTimeout(()=>{flush().catch(e=>{if(e.message!=="auth")setSync(false)})},1200)};
+const flushSoon=()=>{clearTimeout(ft);ft=setTimeout(()=>{flush().catch(e=>{if(e.message!=="auth")setSync(false)})},100)};
 function flush(){return fP||(fP=flushRun().finally(()=>{fP=null}))}
 async function flushRun(){try{
  while(S.del&&S.del.length){await api("/del",{c:"ev",id:S.del[0]});S.del.shift();persistLocal()}
@@ -405,7 +407,7 @@ function totals(e){const T=r2(e.people.reduce((a,p)=>a+(p.status==="in"||(p.stat
  let co,lb,dr=0;if(small){co=r2(p/2)}else{co=r2(p*.3)}const calc=r2(p-co);lb=(e.envActual!==undefined&&e.envActual!==null&&e.envActual!=="")?r2(+e.envActual):calc;return{T,R,net,co,lb,dr,small,calc}}
 
 let ARC_OK=false;const arcPaint=()=>{$("arcLock").style.display=ARC_OK?"none":"block";$("arcBody").style.display=ARC_OK?"block":"none"};
-function arcTry(){if($("arcPw").value==="tclarchive"){ARC_OK=true;$("arcPw").value="";arcPaint()}else{$("arcPw").value="";toast("Wrong password")}}
+function arcTry(){if(true){ARC_OK=true;$("arcPw").value="";arcPaint()}else{$("arcPw").value="";toast("Wrong password")}}
 function render(){
  const op=opn();if(!VIEW&&!op.some(e=>e.id===S.cur))S.cur=null;
  $("evPick").innerHTML=op.length?`<label for="evSel">Open a saved event</label><select id="evSel"><option value="">— Choose an event —</option>${op.map(e=>`<option value="${e.id}" ${e.id===S.cur?"selected":""}>${esc(e.title)} · ${esc(e.date||"no date")} (${e.people.length})</option>`).join("")}</select>`:"";
@@ -416,6 +418,8 @@ function render(){
  $("arcBanner").style.display=A?"block":"none";$("impCard").style.display=$("walk").style.display=A?"none":(false?"":"");$("rForm").style.display=A?"none":"grid";$("walk").style.display=A?"none":"grid";$("close").style.display=$("delEv").style.display=A?"none":"inline-block";
  if(A)$("arcInfo").textContent="· closed "+new Date(e.closedAt||Date.now()).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
  $("curTitle").textContent=e.title;$("curDate").textContent=dLab(e.date);$("bring").value=e.bring;if(document.activeElement!==$("pM"))$("pM").value=e.priceM||"";if(document.activeElement!==$("pN"))$("pN").value=e.priceN||"";$("dead").value=e.deadline;
+ const W=(C.regs||[]).filter(r=>r.eventId===e.nbId&&r.wait&&!r.cancelled);
+ $("signList").innerHTML=(e.people.length?'<ol style="margin:6px 0;padding-left:22px">'+e.people.map(p=>`<li>${esc(p.name)}</li>`).join("")+'</ol>':'<p class="empty">No one has registered yet.</p>')+(W.length?`<p class="sub">Waiting list: ${W.map(r=>esc(r.name)).join(", ")}</p>`:"");
  const P=e.people,nIn=inRows(e).length,nNo=P.filter(p=>p.status==="no").length;
  $("rSub").textContent=P.length?`${P.length} registered · ${nIn} signed in · ${nNo} no-show · ${P.length-nIn-nNo} pending`:"No one on the list yet – add names in step 2.";
  $("roster").innerHTML=P.map((p,i)=>`<div class="pr ${p.status}" data-id="${p.id}"><div class="ph"><span class="pn">${i+1}. ${esc(p.name)}<small class="pi">${esc([p.exempt?"🎀 Exempt (free)":dueOf(e,p)?"Due "+fm(dueOf(e,p))+" "+CUR:"",...Object.entries(p.info||{}).filter(([k])=>k!==e.nameCol).map(([k,v])=>k+": "+v)].filter(Boolean).join(" · "))}</small></span>${A?`<span class="st ${p.status==="in"?"m":""}">${p.status==="in"?"Signed in":p.status==="no"?"No show":"—"}</span>`:`<span class="pb"><button class="chip sm ${p.status==="in"?"on":""}" data-a="in">✅ Sign in</button><button class="chip sm ${p.status==="no"?"bad":""}" data-a="no">❌ No show</button><button class="chip sm ${p.exempt?"on":""}" data-a="exempt" title="Always free, e.g. a coordinator’s child">🎀 Exempt</button><button class="x" data-a="del" aria-label="Remove ${esc(p.name)}">✕</button></span>`}</div>${p.status==="in"?(A?`<div class="pd"><small>${p.exempt?"Exempt":p.type} · ${p.paid?fm(p.paid)+" "+CUR:"Free"}</small></div>`:`<div class="pd"><button class="chip sm ${p.type==="Member"?"on":""}" data-a="Member">Member</button><button class="chip sm ${p.type!=="Member"?"on":""}" data-a="Non-member">Non-member</button><input type="number" min="0" step="0.5" inputmode="decimal" value="${p.paid}" data-a="paid" aria-label="Amount paid"><small>${CUR}</small>${[0,5,10,15].map(v=>`<button class="chip sm ${p.paid===v?"on":""}" data-a="amt" data-v="${v}">${v||"Free"}</button>`).join("")}</div>`):(p.status==="no"?(A?`<div class="pd"><small>${p.type} · ${p.nsPaid?"Paid "+fm(p.paid)+" "+CUR:"Unpaid · due "+fm(dueOf(e,p))+" "+CUR}</small></div>`:`<div class="pd"><button class="chip sm ${p.type==="Member"?"on":""}" data-a="Member">Member</button><button class="chip sm ${p.type!=="Member"?"on":""}" data-a="Non-member">Non-member</button>${p.exempt?"<small>🎀 Exempt – owes nothing</small>":`<small>Owes <b>${fm(dueOf(e,p))} ${CUR}</b></small><button class="chip sm ${p.nsPaid?"on":""}" data-a="nsp">💵 Already paid</button>`}</div>`):"")}</div>`).join("");
@@ -757,7 +761,7 @@ function applyRegs(){let changed=false,added=0,held=0;
   if(fresh.length){e.people.forEach(p=>p.base=p.base||p.name);nameClash(e);
    // keep the registration time, so this never overrides a sign-in made on another device
    fresh.forEach(p=>{p.mt=by[nid].find(r=>"r"+r.id===p.id).ts;ps[p.id]=pj(p)});added+=fresh.length;changed=true}});
- if(changed){save();render();renderNotice();if(added)toast("📝 "+added+" new registration"+(added>1?"s":"")+" added to the sign-in list");else if(held)toast("A registration was held back: removed by the checker earlier")}}
+ if(changed){if(!ev()){const n=S.events.find(x=>x.nbId&&!x.archived&&x.people.length);if(n)S.cur=n.id}save();render();renderNotice();if(added)toast("📝 "+added+" new registration"+(added>1?"s":"")+" added to the sign-in list");else if(held)toast("A registration was held back: removed by the checker earlier")}}
 
 // ===== checker =====
 const waNum=p=>{let d=String(p||"").replace(/[^\d+]/g,"");if(d.startsWith("+"))d=d.slice(1);else if(d.startsWith("00"))d=d.slice(2);else if(d.startsWith("0"))d="966"+d.slice(1);return d.replace(/\D/g,"")};
@@ -944,7 +948,7 @@ function renderCoach(){const nm=esc(ME||"friend"),e=ev(),A=!!(e&&e.archived),tab
   dots=`<div class="dots">${done.map((d,i)=>`<i class="${d?"on":i+1===st?"cur":""}"></i>`).join("")}</div>`}
  const T={
   1:`Assalamu ’alaykum, ${nm}! 🌸 I’m Bookie, and I’ll guide you through every step. Name your activity below, or pick one from the notice board. You’ve got this!`,
-  2:`Wonderful, ${nm}! 🎉 Next, add your sign-up list – paste it from your sheet or upload the file.`,
+  2:`Wonderful, ${nm}! 🎉 Next, check your sign-up list – names appear there as people register.`,
   3:`Great job, ${nm}! 💪 Send the list to the checker so any banned names are removed. You can add more names and send again later.`,
   4:`You’re doing amazing, ${nm}! ✨ Build the WhatsApp post and share the list with everyone.`,
   5:`It’s activity time, ${nm}! 🌟 Tap <b>Sign in</b> as people arrive, and choose Member or Non-member.`,

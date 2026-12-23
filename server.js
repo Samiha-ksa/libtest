@@ -50,6 +50,13 @@ async function publicApi(req, url, path, store, list) {
     return json({ events });
   }
 
+  if (path === "/public/calendar" && req.method === "GET") {
+    // Only these fields are public: no leader names, phone numbers or registrations.
+    const items = (await list("plan")).map((p) => ({ title: p.title, det: p.det || "", date: p.date, st: p.st || "", et: p.et || "", c1: p.c1, c2: p.c2 }))
+      .sort((a, b) => (a.date + a.st).localeCompare(b.date + b.st));
+    return json({ items });
+  }
+
   if (path === "/public/flyer" && req.method === "GET") {
     const id = url.searchParams.get("id");
     if (!validId(id)) return json({ error: "not found" }, 404);
