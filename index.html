@@ -13,9 +13,9 @@ span{margin-left:auto;font-size:12px;opacity:.8}iframe{flex:1;width:100%;border:
 <body>
 <nav><button data-v="parents">Parents</button><button data-v="hub">Coordinator Hub</button><button data-v="team">Update notice board</button><button id="empty">Empty board</button><button id="reset">Start over</button><span>Demo with sample data. Passwords don’t work here and you don’t need one. Nothing is sent or saved.</span></nav>
 <iframe id="f" title="Demo page"></iframe>
-<script src="server.js?v=5" charset="utf-8"></script>
+<script src="server.js?v=6" charset="utf-8"></script>
 <script>
-const FILE={parents:"parents.html?v=5",hub:"hub-demo.html?v=5",team:"team-demo.html?v=5"};let view="parents";
+const FILE={parents:"parents.html?v=6",hub:"hub-demo.html?v=6",team:"team-demo.html?v=6"};let view="parents";
 function go(v){view=v;document.getElementById("f").src=FILE[v];document.querySelectorAll("[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v))}
 function art(title,sub,bg,fg){const c=document.createElement("canvas");c.width=600;c.height=800;const g=c.getContext("2d");g.fillStyle=bg;g.fillRect(0,0,600,800);g.strokeStyle=fg;g.lineWidth=4;g.strokeRect(28,28,544,744);g.fillStyle=fg;g.textAlign="center";g.font="700 30px Georgia";g.fillText("THE COMMUNITY LIBRARY",300,110);g.font="700 72px Georgia";title.split("|").forEach((l,i)=>g.fillText(l,300,300+i*86));g.font="30px Georgia";g.fillText(sub,300,560);["#d9361f","#f0c75e","#4fa795","#e89a3c","#b07d4a","#8a2c1a","#f0c75e","#4fa795"].forEach((col,i)=>{g.fillStyle=col;const h=80+(i*37%50);g.fillRect(100+i*50,710-h,42,h)});return c.toDataURL("image/jpeg",.85)}
 function seed(){window.demoStore.clear();window.demoLS.clear();window.demoLS.setItem("clKey","demo");

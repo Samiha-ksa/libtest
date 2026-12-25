@@ -13,7 +13,7 @@ const SHEET_KEY = "demo";
 // Paste your Google Apps Script web app URL here (see README) to enable "Send to Google Sheet".
 const SHEET_URL = "";
 
-const COLLECTIONS = ["ev", "plan", "pmeta", "vol", "notice", "lists", "noshows", "imgm", "imgd", "reg", "pubcfg", "flyer"]; // sign-in events, calendar, month meta, volunteer logs, PR notice board, checker lists, no-show list
+const COLLECTIONS = ["libreq", "ev", "plan", "pmeta", "vol", "notice", "lists", "noshows", "imgm", "imgd", "reg", "pubcfg", "flyer"]; // sign-in events, calendar, month meta, volunteer logs, PR notice board, checker lists, no-show list
 const validId = (s) => typeof s === "string" && /^[A-Za-z0-9_-]{1,60}$/.test(s);
 const json = (o, status = 200) =>
   new Response(JSON.stringify(o), {
@@ -55,6 +55,19 @@ async function publicApi(req, url, path, store, list) {
     const items = (await list("plan")).map((p) => ({ title: p.title, det: p.det || "", date: p.date, st: p.st || "", et: p.et || "", c1: p.c1, c2: p.c2 }))
       .sort((a, b) => (a.date + a.st).localeCompare(b.date + b.st));
     return json({ items });
+  }
+
+  if (path === "/public/request" && req.method === "POST") {
+    const t = await req.text();
+    if (t.length > 800000) return json({ error: "Too large" }, 400);
+    let b; try { b = JSON.parse(t); } catch { return json({ error: "bad request" }, 400); }
+    const type = ["renew", "damage", "wish", "feedback"].includes(b.type) && b.type, name = clean(b.name, 80), text = clean(b.text, 1000);
+    if (!type || !name || !text) return json({ error: "Please fill in every box." }, 400);
+    if ((await list("libreq")).length >= 500) return json({ error: "Please contact the librarian." }, 409);
+    const id = "l-" + randomBytes(8).toString("hex");
+    const photo = /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(b.photo || "") ? b.photo : "";
+    await store.setJSON("libreq/" + id, { id, type, name, text, photo, ts: Date.now() });
+    return json({ ok: true });
   }
 
   if (path === "/public/flyer" && req.method === "GET") {
@@ -131,6 +144,7 @@ const handle = async (req) => {
     }
 
     if (path === "/login") return json({ ok: true });
+    if (path === "/libreq") return json({ items: await list("libreq") });
 
     if (path === "/all" && req.method === "GET") {
       const [plan, pmeta, vol, ev, notice, lists, noshows, imgm, regs, pubcfg] = await Promise.all(["plan", "pmeta", "vol", "ev", "notice", "lists", "noshows", "imgm", "reg", "pubcfg"].map((c) => list(c)));

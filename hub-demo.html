@@ -984,5 +984,21 @@ document.addEventListener("scroll",bkSched,{passive:true});if(window.addEventLis
 if(!ME)$("gate").style.display="flex";
 setSync(navigator.onLine!==false);start();
 </script>
+<style>#impCard.cl>#closeBox{display:block!important}#libList article,#regBox{background:#fff;border-radius:12px;padding:10px;margin:8px 0;color:#222}#libList img{max-width:100%}</style>
+<script>
+{const q=i=>document.getElementById(i),mk=h=>{const t=document.createElement("template");t.innerHTML=h;return t.content.firstChild};
+const isOpen=id=>!!(get("pubcfg",id)||{}).open,flip=id=>{put("pubcfg",{...(get("pubcfg",id)||{id}),open:!isOpen(id),noAuto:true});draw()};
+const btn=(id,label)=>`<button class="btn sm" data-flip="${esc(id)}">${isOpen(id)?"Close sign-ups (full)":"Reopen sign-ups"}${label}</button>`;
+q("t_nb").prepend(mk('<div id="regBox"></div>'));q("signList").after(mk('<div id="closeBox"></div>'));
+let last="";function draw(){const a=(C.notice||[]).map(n=>`<p><b>${esc(n.title)}</b> · ${isOpen(n.id)?"open":"closed"}<br>${btn(n.id,"")}</p>`).join(""),e=ev(),b=e&&e.nbId?btn(e.nbId,""):"",s=a+b;if(s===last)return;last=s;q("regBox").innerHTML="<h3>Event sign-ups</h3>"+a;q("closeBox").innerHTML=b}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-flip]");if(b)flip(b.dataset.flip)});setInterval(draw,700);
+const nav=document.querySelector('[data-t="t_exp"]'),tab=mk('<button data-t="t_lib">📚 Librarian</button>'),page=mk('<div id="t_lib" class="tab"><h2>Librarian</h2><div id="libList"></div></div>');nav.after(tab);q("t_exp").after(page);
+const T={renew:"Book renewals",damage:"Damage reports",wish:"Book wishlist",feedback:"Feedback"};
+async function load(){try{const L=(await api("/libreq")).items.sort((a,b)=>b.ts-a.ts);q("libList").innerHTML=Object.keys(T).map(k=>`<h3>${T[k]}</h3>`+(L.filter(x=>x.type===k).map(x=>`<article><b>${esc(x.name)}</b> · ${new Date(x.ts).toLocaleDateString("en-GB")}<p>${esc(x.text)}</p>${/^data:image\/jpeg;base64,[\w+\/=]+$/.test(x.photo)?`<img src="${x.photo}" alt="Damage photo">`:""}<button class="btn sm" data-done="${esc(x.id)}" data-lib>Done</button></article>`).join("")||"<p>Nothing yet.</p>")).join("")}catch{q("libList").textContent="Couldn’t load requests."}}
+tab.addEventListener("click",()=>{setTimeout(()=>{document.querySelectorAll("[data-t]").forEach(x=>x.classList.toggle("on",x===tab));document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===page))});load()});
+q("libList").onclick=async e=>{const id=e.target.dataset.lib!==undefined&&e.target.dataset.done;if(id){await api("/del",{c:"libreq",id});load()}};
+q("dead").closest(".row2").after(mk('<div class="row2"><div><label for="mTime">Meeting time</label><input id="mTime" type="time"></div><div><label for="mCash">Cash (SAR)</label><input id="mCash" type="number" min="0"></div><div><label for="mLoc">Meet at</label><input id="mLoc"></div></div>'));
+const build=q("bPost").onclick;q("bPost").onclick=x=>{build(x);const e=ev();if(!e||!e.people.length)return;const m=[["mTime","Time"],["mCash","Cash (SAR)"],["mLoc","Meet at"]].filter(([i])=>q(i).value).map(([i,l])=>`${l}: ${q(i).value}`).join("\n");if(m)q("postTxt").value=q("postTxt").value.replace("\n\n",`\n\n${m}\n\n`)}}
+</script>
 </body>
 </html>

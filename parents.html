@@ -100,4 +100,29 @@ const calMove=n=>{const d=new Date(CMo+"-15T12:00:00");d.setMonth(d.getMonth()+n
 $("calBtn").onclick=async()=>{await calLoad();const n=CI.find(x=>x.date>=new Date().toISOString().slice(0,10));if(n)CMo=n.date.slice(0,7);calDraw();$("cal").showModal();calT=setInterval(calLoad,5000)};
 $("calPrev").onclick=()=>calMove(-1);$("calNext").onclick=()=>calMove(1);$("calX").onclick=()=>$("cal").close();$("cal").onclose=()=>clearInterval(calT);
 window.onhashchange=draw;load();
-</script></body></html>
+</script><style>.pl-wrap{min-width:820px}
+.pl-head,.pl-row{display:grid;grid-template-columns:100px 1fr}
+.pl-head{background:#e3a65d;color:#fff;border-radius:8px 8px 0 0}
+.pl-head .cols{display:grid;grid-template-columns:repeat(5,1fr)}
+.pl-head .cols div,.pl-head>div:first-child{padding:10px 6px;text-align:center;font-size:.72rem;font-weight:900;letter-spacing:.06em;text-transform:uppercase}
+.pl-head small{display:block;font-weight:700;opacity:.92;letter-spacing:0;text-transform:none}
+.pl-row{border:1px solid var(--line);border-top:0;background:var(--card)}
+.pl-date{padding:10px 8px;font-weight:900;font-size:.9rem;border-right:1px solid var(--line)}
+.pl-ev{--cc:#d4561a;cursor:pointer;border-radius:8px;padding:8px 10px;text-align:center;font-size:.78rem;line-height:1.35;background:color-mix(in srgb,var(--cc) 14%,var(--card));border:1px solid color-mix(in srgb,var(--cc) 40%,transparent);border-left:5px solid var(--cc)}
+.pl-ev b{display:block;text-transform:uppercase;font-size:.78rem}.pl-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:6px;align-content:start}#cal{width:min(900px,96vw)!important}#calList{overflow-x:auto}#calList .pl-wrap{min-width:640px}.ask{max-width:520px;margin:20px auto;display:grid;grid-template-columns:1fr 1fr;gap:8px}#ask{width:min(420px,92vw);border:0;border-radius:16px;padding:16px}#ask input,#ask textarea{width:100%;box-sizing:border-box;margin:4px 0 10px}</style>
+<div class="ask"><button class="btn" data-ask="renew">Renew my books</button><button class="btn" data-ask="damage">Report damage</button><button class="btn" data-ask="wish">Request a book</button><button class="btn" data-ask="feedback">Feedback</button></div>
+<dialog id="ask"><form id="askF"><h2 id="askH"></h2><label>Full name<input id="askN" required maxlength="80"></label><label><span id="askL"></span><textarea id="askT" rows="4" required maxlength="1000"></textarea></label><label id="askPh">Photo<input type="file" id="askP" accept="image/*"></label><p id="askM" role="status"></p><button class="btn">Send</button> <button type="button" class="btn ghost" id="askX">Close</button></form></dialog>
+<script>
+{const K={renew:["Renew my books","Which books? Anything to review?"],damage:["Report damage","What was damaged, and how?"],wish:["Request a book","Book title and author"],feedback:["Feedback","Your feedback"]},q=i=>document.getElementById(i);let type;
+document.querySelectorAll("[data-ask]").forEach(b=>b.onclick=()=>{type=b.dataset.ask;q("askF").reset();q("askM").textContent="";q("askH").textContent=K[type][0];q("askL").textContent=K[type][1];q("askPh").hidden=type!=="damage";q("ask").showModal()});
+q("askX").onclick=()=>q("ask").close();
+const shrink=f=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const k=Math.min(1,900/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.7))};i.onerror=no;i.src=URL.createObjectURL(f)});
+q("askF").onsubmit=async e=>{e.preventDefault();try{const f=q("askP").files[0],r=await fetch("/api/public/request",{method:"POST",body:JSON.stringify({type,name:q("askN").value,text:q("askT").value,photo:type==="damage"&&f?await shrink(f):""})});if(!r.ok)throw 0;q("askF").reset();q("askM").textContent="Sent. Thank you!"}catch{q("askM").textContent="Couldn’t send. Please try again."}}}
+function calDraw(){const d=new Date(CMo+"-15T12:00:00");$("calH").textContent=d.toLocaleDateString("en-GB",{month:"long",year:"numeric"});
+const C5=[["Toddler","18m – 3 yrs"],["Juniors","4 – 6 yrs"],["Kids","7 – 9 yrs"],["Tweens","10+ yrs"],["Ladies","Women"]],L=CI.filter(x=>(x.date||"").startsWith(CMo));
+let h=`<div class="pl-wrap"><div class="pl-head"><div>Date</div><div class="cols">${C5.map(c=>`<div>${c[0]}<small>${c[1]}</small></div>`).join("")}</div></div>`;
+[...new Set(L.map(x=>x.date))].sort().forEach(day=>{const rows=[];L.filter(x=>x.date===day).forEach(x=>{let r=rows.findIndex(R=>R.every(y=>y.c2<x.c1||y.c1>x.c2));if(r<0)r=rows.push([])-1;rows[r].push(x)});
+h+=`<div class="pl-row"><div class="pl-date">${new Date(day+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})}</div><div class="pl-grid">${rows.map((R,r)=>R.map(x=>`<div class="pl-ev" style="--cc:${['#d4561a', '#3a8f7e', '#2f7bd6', '#9a5a22', '#b5467a'][x.c1]};grid-column:${x.c1+1}/span ${x.c2-x.c1+1};grid-row:${r+1}"><b>${esc(x.title)}</b>${x.det?`<div>${esc(x.det)}</div>`:""}<div>${esc(x.st+(x.et?" – "+x.et:""))}</div></div>`).join("")).join("")}</div></div>`});
+$("calList").innerHTML=L.length?h+"</div>":"<p>Nothing on the calendar this month.</p>"}
+</script>
+</body></html>
