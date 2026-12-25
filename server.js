@@ -43,7 +43,7 @@ async function publicApi(req, url, path, store, list) {
       // Only the fields listed here are ever sent to the public.
       return {
         id: n.id, title: n.title, det: n.det, date: n.date, dateIso: n.dateIso, time: n.time, dur: n.dur, age: n.age,
-        loc: n.loc, fm: n.fm, fn: n.fn, co: n.co, wa: c.showWa ? n.wa : "", open: !!c.open, adults: !!c.adults,
+        loc: n.loc, fm: n.fm, fn: n.fn, co: n.co, wa: c.showWa ? n.wa : "", formUrl: /^https:\/\/(docs\.google\.com\/forms|forms\.gle)\//.test(c.formUrl || "") ? c.formUrl : "", open: !!c.open, adults: !!c.adults,
         cancelBy: c.cancelBy || DEFAULT_CANCEL, flyer: c.flyerV || 0, left: max === null ? null : Math.max(0, max - taken),
       };
     }).filter(Boolean).sort((a, b) => (a.dateIso || "").localeCompare(b.dateIso || ""));
@@ -61,12 +61,13 @@ async function publicApi(req, url, path, store, list) {
     const t = await req.text();
     if (t.length > 800000) return json({ error: "Too large" }, 400);
     let b; try { b = JSON.parse(t); } catch { return json({ error: "bad request" }, 400); }
-    const type = ["renew", "damage", "wish", "feedback"].includes(b.type) && b.type, name = clean(b.name, 80), text = clean(b.text, 1000);
-    if (!type || !name || !text) return json({ error: "Please fill in every box." }, 400);
+    const type = ["renew", "damage", "wish", "feedback"].includes(b.type) && b.type, name = clean(b.name, 80);
+    const fields = Object.fromEntries(Object.entries(b.fields || {}).slice(0, 6).map(([k, v]) => [clean(k, 40), clean(v, 600)]));
+    if (!type || !name || !Object.keys(fields).length) return json({ error: "Please fill in every box." }, 400);
     if ((await list("libreq")).length >= 500) return json({ error: "Please contact the librarian." }, 409);
     const id = "l-" + randomBytes(8).toString("hex");
     const photo = /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(b.photo || "") ? b.photo : "";
-    await store.setJSON("libreq/" + id, { id, type, name, text, photo, ts: Date.now() });
+    await store.setJSON("libreq/" + id, { id, type, name, fields, photo, ts: Date.now() });
     return json({ ok: true });
   }
 
